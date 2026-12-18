@@ -7,7 +7,7 @@ Prototype MIRA réunissant le catalogue web de démonstration, l’application n
 - `index.html` : catalogue et navigation du prototype web.
 - `admin.html` : Studio MIRA pour gérer les fiches et importer les médias.
 - `supabase-admin.sql` : tables, bucket et règles d’accès du Studio.
-- `docs/ADMINISTRATION.md` : guide de configuration et d’utilisation.
+- `ADMINISTRATION.md` : guide de configuration et d’utilisation.
 - `downloads.html` : téléchargement de l’app Mac, du code source et consignes de confirmation e-mail.
 - `MIRA-Mac.zip` : app macOS universelle (Intel et Apple Silicon), macOS 14+.
 - `MIRA-Mac-source.zip` et `macOS/` : projet Xcode/SwiftUI.
