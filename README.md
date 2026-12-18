@@ -7,7 +7,7 @@ Prototype MIRA réunissant le catalogue web de démonstration, l’application n
 - `index.html` : catalogue et navigation du prototype web.
 - `downloads.html` : téléchargement de l’app Mac, du code source et consignes de confirmation e-mail.
 - `MIRA-Mac.zip` : app macOS universelle (Intel et Apple Silicon), macOS 14+.
-- `MIRA-Mac-source.zip` et `macOS/` : projet Xcode/SwiftUI.
+- `MIRA-Mac-source.zip` : projet Xcode/SwiftUI complet.
 
 ## Comptes
 
