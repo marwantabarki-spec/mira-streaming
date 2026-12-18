@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta name="description" content="MIRA — films et séries à découvrir." />
+    <title>MIRA — Films et séries</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar" id="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <a class="brand" href="#" id="brandHome" aria-label="MIRA, accueil"><span class="brand-mark"><i></i><i></i><i></i></span><b>MIRA</b></a>
+      <div class="header-right">
+        <button class="search-button" id="searchToggle" aria-label="Rechercher">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4.2 4.2"></path></svg>
+          <span>Rechercher</span>
+        </button>
+        <a class="download-cta" href="downloads.html">Télécharger MIRA</a><button class="avatar" id="profileButton" aria-label="Compte MIRA">M</button>
+      </div>
+      <div class="search-popover" id="searchPopover" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4.2 4.2"></path></svg>
+        <input id="searchInput" type="search" placeholder="Rechercher un film, une série…" autocomplete="off" />
+        <button id="searchClose" aria-label="Fermer la recherche">Esc</button>
+      </div>
+    </header>
+
+    <div class="menu-backdrop" id="menuBackdrop" hidden>
+      <aside class="menu-drawer" role="dialog" aria-modal="true" aria-label="Navigation MIRA">
+        <div class="drawer-head"><span class="drawer-label">EXPLORER MIRA</span><button class="menu-close" id="menuClose" aria-label="Fermer le menu">×</button></div>
+        <nav class="drawer-nav" aria-label="Rubriques">
+          <button class="menu-link active" data-page="home"><span>01</span>Accueil<i>↗</i></button>
+          <button class="menu-link" data-page="series"><span>02</span>Séries<i>↗</i></button>
+          <button class="menu-link" data-page="films"><span>03</span>Films<i>↗</i></button>
+          <button class="menu-link" data-page="trending"><span>04</span>Tendances<i>↗</i></button>
+          <button class="menu-link" data-page="list"><span>05</span>Ma liste <b class="list-count" id="listCount">0</b><i>↗</i></button>
+          <a class="menu-link" href="downloads.html#compte"><span>06</span>Compte et app Mac<i>↗</i></a>
+        </nav>
+        <div class="drawer-bottom"><span>CHOISIR UNE AMBIANCE</span><div class="drawer-genres"><button data-drawer-genre="Science-fiction">Science-fiction</button><button data-drawer-genre="Drame">Drame</button><button data-drawer-genre="Mystère">Mystère</button><button data-drawer-genre="Aventure">Aventure</button></div><p>Une bonne histoire commence par un clic.</p></div>
+      </aside>
+      <button class="menu-dismiss" id="menuDismiss" aria-label="Fermer le menu"></button>
+    </div>
+
+    <main>
+      <div id="homeView">
+        <section class="hero" id="hero">
+          <div class="hero-stage" id="heroStage" aria-hidden="true"></div>
+          <div class="hero-content">
+            <p class="hero-overline"><span class="original-mark">M</span> MIRA ORIGINAL <span class="pill-new">NOUVEAU</span></p>
+            <h1>L’archipel des heures</h1>
+            <p class="hero-summary">Et si les souvenirs étaient des lieux ? Une navigatrice suit les cartes d’un monde que plus personne ne se rappelle.</p>
+            <div class="hero-facts"><span class="score">97 % pour vous</span><span>2026</span><span>1 h 52</span><span class="rating">12+</span><span>UHD</span></div>
+            <div class="hero-actions">
+              <button class="button button-light" id="heroWatch"><span class="play-small">▶</span> Voir la fiche</button>
+              <button class="button button-muted" id="heroTrailer"><span class="outline-play">▶</span> Bande-annonce</button>
+              <button class="button button-icon button-muted" id="heroList" aria-label="Ajouter à ma liste"><span class="plus-icon">+</span></button>
+            </div>
+          </div>
+          <div class="hero-pagination" aria-hidden="true"><span></span><span class="selected"></span><span></span><span></span></div>
+        </section>
+
+        <section class="library" id="library">
+          <div class="library-heading">
+            <div><p class="eyebrow" id="sectionEyebrow">À NE PAS MANQUER</p><h2 id="sectionTitle">Recommandé pour vous</h2></div>
+            <span class="library-count" id="libraryCount">12 TITRES</span>
+          </div>
+          <div class="filter-bar" id="filterBar" aria-label="Filtrer par genre">
+            <button class="filter-chip active" data-genre="all">Tout</button>
+            <button class="filter-chip" data-genre="Science-fiction">Science-fiction</button>
+            <button class="filter-chip" data-genre="Drame">Drame</button>
+            <button class="filter-chip" data-genre="Mystère">Mystère</button>
+            <button class="filter-chip" data-genre="Aventure">Aventure</button>
+          </div>
+          <div id="catalogContent"></div>
+        </section>
+      </div>
+
+      <section class="detail-view" id="detailView" hidden>
+        <section class="detail-hero" id="detailHero">
+          <div class="detail-backdrop" id="detailBackdrop"></div>
+          <button class="detail-back" id="detailBack"><span>←</span> Retour à MIRA</button>
+          <div class="detail-copy">
+            <p class="detail-overline"><span class="detail-brand-mark">M</span><span id="detailType">MIRA ORIGINAL · FILM</span></p>
+            <h1 id="detailTitle"></h1>
+            <div class="detail-facts" id="detailFacts"></div>
+            <p class="detail-description" id="detailDescription"></p>
+            <div class="detail-actions">
+              <button class="button button-light" id="detailPlay"><span class="play-small">▶</span><span id="detailPlayLabel">Lecture</span></button>
+              <button class="button button-muted" id="detailTrailer"><span class="outline-play">▶</span> Bande-annonce</button>
+              <button class="button button-icon button-muted" id="detailAdd" aria-label="Ajouter à ma liste"><span class="plus-icon">+</span></button>
+            </div>
+          </div>
+          <div class="detail-rail" id="detailRail"></div>
+          <div class="detail-edge-index"><div class="edge-count"><span id="detailIndex">01</span><i>/</i>12</div><div class="detail-pages" id="detailPages" aria-label="Parcourir les titres"></div></div>
+        </section>
+
+        <section class="detail-lower">
+          <nav class="detail-tabs" aria-label="Informations du titre">
+            <button class="detail-tab active" data-tab="overview">Présentation</button>
+            <button class="detail-tab" id="episodesTab" data-tab="episodes">Épisodes</button>
+            <button class="detail-tab" data-tab="about">À propos</button>
+            <button class="detail-tab" data-tab="suggestions">À découvrir</button>
+          </nav>
+          <div class="detail-panel active" id="overviewPanel">
+            <div class="overview-copy"><span class="panel-kicker">L’HISTOIRE</span><h2 id="overviewTitle"></h2><p id="overviewDescription"></p><div class="detail-tags" id="overviewTags"></div></div>
+            <div class="overview-aside"><span>POUR VOUS</span><strong id="overviewMatch"></strong><p>Une sélection choisie selon vos découvertes récentes.</p></div>
+          </div>
+          <div class="detail-panel" id="episodesPanel"><div class="episode-heading"><div><span class="panel-kicker">LA SÉRIE</span><h2>Choisissez un épisode</h2></div><button class="season-select" id="seasonSelect">Saison 1 <span>⌄</span></button></div><div class="episode-list" id="episodeList"></div></div>
+          <div class="detail-panel" id="aboutPanel"><div class="about-grid" id="aboutGrid"></div></div>
+          <div class="detail-panel" id="suggestionsPanel"><div id="suggestionContent"></div></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="brand footer-brand" href="#" id="footerHome"><span class="brand-mark"><i></i><i></i><i></i></span><b>MIRA</b></a><span>Films et séries à découvrir.</span><a class="footer-download" href="downloads.html">Télécharger l’app et le projet ↗</a><span class="footer-right">© 2026 MIRA · Prototype · Photos Unsplash</span></footer>
+
+    <div class="modal-backdrop" id="modalBackdrop" hidden>
+      <section class="title-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" id="modalClose" aria-label="Fermer">×</button>
+        <div class="modal-stage" id="modalStage">
+          <div class="modal-stage-art" id="modalStageArt"></div>
+          <div class="modal-stage-overlay"></div>
+          <div class="preview-label"><span></span> MIRA PREVIEW</div>
+          <button class="modal-play" id="modalPlay" aria-label="Lancer l’aperçu"><span>▶</span></button>
+          <div class="modal-player-label" id="modalPlayerLabel">APERÇU · LECTURE SIMULÉE</div>
+        </div>
+        <div class="modal-info">
+          <div class="modal-copy"><p class="modal-meta" id="modalMeta"></p><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-tags" id="modalTags"></div></div>
+          <div class="modal-actions"><button class="button button-light" id="modalWatch"><span class="play-small">▶</span> Lecture</button><button class="modal-add" id="modalAdd" aria-label="Ajouter à ma liste"><span>+</span></button></div>
+        </div>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
