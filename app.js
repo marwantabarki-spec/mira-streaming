@@ -11,9 +11,14 @@ const titles = [
   { id: "apres", title: "Après l’orage", genre: "Romance", type: "Film", year: 2024, meta: "1 h 36", match: 87, palette: "ice", badge: "COUP DE CŒUR", image: "https://images.unsplash.com/photo-1618053851518-46c9fae0c398?auto=format&fit=crop&w=1000&q=80", progress: 0, description: "Sur une île battue par les vents, deux amis d’enfance se retrouvent enfin." },
   { id: "silence", title: "Le bruit du silence", genre: "Science-fiction", type: "Série", year: 2025, meta: "5 épisodes", match: 93, palette: "lilac", badge: "NOUVEAU", image: "https://images.unsplash.com/photo-1747893902409-6cb80c9ed0f7?auto=format&fit=crop&w=1000&q=80", progress: 0, creator: "Noé Bernard", cast: "Leïla Benamar · Simon Costa", episodes: ["Fréquence zéro", "La première écoute", "L’autre signal", "À 4,2 années-lumière", "La réponse"], description: "Une ingénieure conçoit une machine capable d’entendre les étoiles." },
   { id: "derniere", title: "La dernière lumière", genre: "Fantastique", type: "Film", year: 2022, meta: "2 h 01", match: 88, palette: "sand", badge: "À REVOIR", image: "https://images.unsplash.com/photo-1667536895436-2870f5470d90?auto=format&fit=crop&w=1000&q=80", progress: 0, description: "Une gardienne de phare fait chaque nuit le même rêve, jusqu’à ce qu’il devienne réel." },
+  { id: "creed-ii", title: "Creed II", genre: "Drame", type: "Film", year: 2018, meta: "2 h 10", match: 96, palette: "ember", badge: "BANDE-ANNONCE OFFICIELLE", image: "https://img.youtube.com/vi/cPNVNqn4T9I/maxresdefault.jpg", progress: 0, cast: "Michael B. Jordan · Sylvester Stallone · Tessa Thompson", youtubeId: "cPNVNqn4T9I", description: "Adonis Creed affronte un adversaire lié au passé de sa famille. Rocky l’accompagne dans ce combat où il devra trouver ce qui fait un champion." },
+  { id: "sintel", title: "Sintel", genre: "Fantastique", type: "Film", year: 2010, meta: "15 min", match: 90, palette: "violet", badge: "FILM LIBRE · CC BY 3.0", image: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1000&q=80", progress: 0, creator: "Blender Foundation · Durian Open Movie Project", cast: "Court métrage d’animation", videoUrl: "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/79/Sintel_movie_-_Blender_Fondation.ogv/Sintel_movie_-_Blender_Fondation.ogv.1080p.vp9.webm", license: "Creative Commons Attribution 3.0 (CC BY 3.0)", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", sourceUrl: "https://durian.blender.org/", description: "Sintel part à la recherche de son dragon disparu dans ce court métrage d’animation de la Blender Foundation. Film libre utilisé ici pour tester le lecteur. © Blender Foundation, sous licence CC BY 3.0." },
 ];
 
 const feature = titles[0];
+const supabaseClient = window.MIRA_SUPABASE_CONFIG && window.supabase
+  ? window.supabase.createClient(window.MIRA_SUPABASE_CONFIG.url, window.MIRA_SUPABASE_CONFIG.publishableKey)
+  : null;
 const catalog = document.querySelector("#catalogContent");
 const searchInput = document.querySelector("#searchInput");
 const searchPopover = document.querySelector("#searchPopover");
@@ -28,9 +33,62 @@ let genre = "all";
 let currentTitle = feature;
 let toastTimer;
 let detailActive = false;
+let modalMode = "trailer";
 
 function safe(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+}
+
+function youtubeIdFromUrl(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    if (url.hostname.endsWith("youtu.be")) return url.pathname.slice(1).split("/")[0];
+    if (url.hostname.includes("youtube.com")) return url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).pop() || "";
+  } catch {}
+  return "";
+}
+
+function fromDatabaseTitle(record) {
+  const trailerUrl = record.trailer_url || "";
+  const youtubeId = youtubeIdFromUrl(trailerUrl);
+  return {
+    id: record.id,
+    title: record.title,
+    genre: record.genre || "Drame",
+    type: record.kind || "Film",
+    year: record.release_year || "",
+    meta: record.duration || (record.kind === "Série" ? "Série" : "Film"),
+    match: 97,
+    palette: "night",
+    badge: "AJOUTÉ PAR MIRA STUDIO",
+    image: record.backdrop_url || record.poster_url || "",
+    posterImage: record.poster_url || record.backdrop_url || "",
+    trailerUrl: youtubeId ? "" : trailerUrl,
+    youtubeId,
+    videoTracks: Array.isArray(record.video_tracks) ? record.video_tracks : [],
+    subtitles: Array.isArray(record.subtitles) ? record.subtitles : [],
+    posterPath: record.poster_path || "",
+    backdropPath: record.backdrop_path || "",
+    trailerPath: record.trailer_path || "",
+    progress: 0,
+    creator: "MIRA Studio",
+    cast: (Array.isArray(record.video_tracks) ? record.video_tracks : []).map((track) => track.label).join(" · ") || "Médias MIRA",
+    description: record.description || "",
+    published: record.is_published,
+  };
+}
+
+async function loadStudioTitles() {
+  if (!supabaseClient) return;
+  const { data, error } = await supabaseClient.from("mira_titles").select("*").eq("is_published", true).order("created_at", { ascending: false });
+  if (error) {
+    console.info("Catalogue MIRA Studio non connecté :", error.message);
+    return;
+  }
+  const knownIds = new Set(titles.map((item) => item.id));
+  for (const record of data || []) if (!knownIds.has(record.id)) titles.push(fromDatabaseTitle(record));
+  render();
 }
 
 function showToast(message) {
@@ -44,7 +102,7 @@ function card(item, index, isContinue = false) {
   const progress = isContinue ? `<div class="progress-track"><div class="progress-fill" style="--progress:${item.progress}%"></div></div>` : "";
   return `<article class="media-card ${isContinue ? "continue-card" : ""}">
     <button class="poster-button" data-open="${item.id}" aria-label="Ouvrir ${safe(item.title)}">
-      <span class="poster-art poster-${item.palette}" style="--poster-image: url('${safe(item.image)}')" aria-hidden="true">
+      <span class="poster-art poster-${item.palette}" style="--poster-image: url('${safe(item.posterImage || item.image)}')" aria-hidden="true">
         <span class="poster-type">MIRA</span><span class="poster-badge">${safe(item.badge)}</span>
       </span>
       ${progress}
@@ -147,16 +205,19 @@ function openTitle(item) {
   document.querySelector("#detailTitle").textContent = item.title;
   document.querySelector("#detailFacts").innerHTML = `<span class="detail-match">${item.match}% POUR VOUS</span><span>${item.year}</span><span>${safe(item.meta)}</span><span class="detail-rating">12+</span><span>HD</span>`;
   document.querySelector("#detailDescription").textContent = item.description;
-  document.querySelector("#detailPlayLabel").textContent = item.progress ? "Reprendre" : "Lecture";
+  document.querySelector("#detailPlayLabel").textContent = item.progress ? "Reprendre" : (item.videoTracks?.length || item.videoUrl) ? "Lecture" : (item.trailerUrl || item.youtubeId) ? "Bande-annonce" : "Aperçu";
   document.querySelector("#detailAdd").classList.toggle("saved", saved.has(item.id));
   document.querySelector("#detailAdd").setAttribute("aria-label", saved.has(item.id) ? "Retirer de ma liste" : "Ajouter à ma liste");
   document.querySelector("#detailIndex").textContent = String(titles.indexOf(item) + 1).padStart(2, "0");
+  document.querySelector("#detailTotal").textContent = String(titles.length).padStart(2, "0");
   document.querySelector("#detailPages").innerHTML = titles.map((title, index) => `<button class="detail-page ${title.id === item.id ? "active" : ""}" data-detail-id="${title.id}" aria-label="Ouvrir ${safe(title.title)}"></button>`).join("");
   document.querySelector("#overviewTitle").textContent = item.title;
   document.querySelector("#overviewDescription").textContent = item.description;
   document.querySelector("#overviewMatch").textContent = `${item.match}%`;
-  document.querySelector("#overviewTags").innerHTML = [item.genre, item.type, `${item.year}`, "HD", "Audio immersif"].map((tag) => `<span>${safe(tag)}</span>`).join("");
-  document.querySelector("#aboutGrid").innerHTML = `<div><span>Genre</span><strong>${safe(item.genre)}</strong></div><div><span>Année</span><strong>${item.year}</strong></div><div><span>Format</span><strong>${safe(item.meta)}</strong></div><div><span>Création</span><strong>${safe(item.creator || "MIRA Studio")}</strong></div><div><span>Avec</span><strong>${safe(item.cast || "Une distribution MIRA")}</strong></div>`;
+  const audioLabels = (item.videoTracks || []).map((track) => track.label || track.language).filter(Boolean);
+  const contentTags = [item.genre, item.type, item.year, item.videoTracks?.length ? `Audio ${audioLabels.join(" · ")}` : "HD", item.subtitles?.length ? "Sous-titres" : ""] .filter(Boolean);
+  document.querySelector("#overviewTags").innerHTML = contentTags.map((tag) => `<span>${safe(tag)}</span>`).join("");
+  document.querySelector("#aboutGrid").innerHTML = `<div><span>Genre</span><strong>${safe(item.genre)}</strong></div><div><span>Année</span><strong>${item.year}</strong></div><div><span>Format</span><strong>${safe(item.meta)}</strong></div><div><span>Création</span><strong>${safe(item.creator || "MIRA Studio")}</strong></div><div><span>Avec / versions audio</span><strong>${safe(item.cast || "Une distribution MIRA")}</strong></div>${item.subtitles?.length ? `<div><span>Sous-titres</span><strong>${safe(item.subtitles.map((track) => track.label || track.language).join(" · "))}</strong></div>` : ""}${item.license ? `<div><span>Licence</span><strong><a href="${safe(item.licenseUrl)}" target="_blank" rel="noopener">${safe(item.license)}</a></strong></div><div><span>Source du film</span><strong><a href="${safe(item.sourceUrl)}" target="_blank" rel="noopener">Blender Open Movie ↗</a></strong></div>` : ""}`;
   const isSeries = item.type === "Série";
   document.querySelector("#episodesTab").hidden = !isSeries;
   document.querySelector("#episodeList").innerHTML = episodeMarkup(item);
@@ -173,25 +234,99 @@ function openTitle(item) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function openPreview(item) {
+function resolvePlayback(item, mode = "trailer") {
+  const videoTracks = item.videoTracks || [];
+  const selectedLanguage = document.querySelector("#modalLanguage")?.value;
+  const selectedTrack = videoTracks.find((track) => track.language === selectedLanguage) || videoTracks[0];
+  if (mode === "movie" && selectedTrack?.url) return { kind: "video", url: selectedTrack.url, track: selectedTrack };
+  if (mode === "movie" && item.videoUrl) return { kind: "video", url: item.videoUrl, track: null };
+  const trailerUrl = item.trailerUrl || "";
+  const trailerYoutubeId = item.youtubeId || youtubeIdFromUrl(trailerUrl);
+  if (trailerYoutubeId) return { kind: "youtube", youtubeId: trailerYoutubeId, label: "Bande-annonce officielle" };
+  if (trailerUrl) return { kind: "video", url: trailerUrl, track: null, isTrailer: true };
+  if (selectedTrack?.url) return { kind: "video", url: selectedTrack.url, track: selectedTrack };
+  if (item.videoUrl) return { kind: "video", url: item.videoUrl, track: null };
+  return null;
+}
+
+function openPreview(item, mode = "trailer") {
+  resetModalPlayer();
   currentTitle = item;
+  modalMode = mode;
   document.querySelector("#modalTitle").textContent = item.title;
   document.querySelector("#modalDescription").textContent = item.description;
   document.querySelector("#modalMeta").textContent = `${item.match}% POUR VOUS · ${item.year} · ${item.type.toUpperCase()} · ${item.meta}`;
-  document.querySelector("#modalTags").innerHTML = [item.genre, "HD", "Audio immersif"].map((tag) => `<span>${safe(tag)}</span>`).join("");
+  document.querySelector("#modalTags").innerHTML = [item.genre, ...(item.videoTracks || []).map((track) => track.label || track.language), item.subtitles?.length ? "Sous-titres" : "HD"].filter(Boolean).map((tag) => `<span>${safe(tag)}</span>`).join("");
   document.querySelector("#modalAdd").classList.toggle("saved", saved.has(item.id));
   document.querySelector("#modalAdd").setAttribute("aria-label", saved.has(item.id) ? "Retirer de ma liste" : "Ajouter à ma liste");
-  document.querySelector("#modalPlayerLabel").textContent = "BANDE-ANNONCE · LECTURE SIMULÉE";
+  const languageWrap = document.querySelector("#modalLanguageWrap");
+  const languageSelect = document.querySelector("#modalLanguage");
+  languageSelect.innerHTML = (item.videoTracks || []).map((track) => `<option value="${safe(track.language)}">${safe(track.label || track.language)}</option>`).join("");
+  languageWrap.hidden = mode !== "movie" || (item.videoTracks || []).length < 2;
+  const media = resolvePlayback(item, mode);
+  document.querySelector("#modalPlayerLabel").textContent = media?.kind === "youtube" ? "BANDE-ANNONCE OFFICIELLE · YOUTUBE" : media?.isTrailer ? "BANDE-ANNONCE · LECTURE EN DIRECT" : item.license ? "FILM LIBRE · BLENDER FOUNDATION · CC BY 3.0" : media ? "LECTURE · MÉDIAS MIRA STUDIO" : "APERÇU · AUCUNE VIDÉO CONNECTÉE";
   document.querySelector("#modalStageArt").style.backgroundImage = `url("${item.image}")`;
   document.querySelector("#modalPlay").dataset.playing = "false";
+  const canPlay = Boolean(media);
+  document.querySelector("#modalPlay").disabled = !canPlay;
+  const watchButton = document.querySelector("#modalWatch");
+  watchButton.disabled = !canPlay;
+  watchButton.innerHTML = `<span class="play-small">▶</span> ${mode === "movie" && (item.videoTracks?.length || item.videoUrl) ? "Lire le film" : media ? "Voir la bande-annonce" : "Vidéo indisponible"}`;
   modal.hidden = false;
   document.body.classList.add("modal-open");
   document.querySelector("#modalClose").focus();
 }
 
 function closeModal() {
+  resetModalPlayer();
   modal.hidden = true;
   document.body.classList.remove("modal-open");
+}
+
+function resetModalPlayer() {
+  const stage = document.querySelector("#modalStage");
+  stage.querySelectorAll(".modal-playback").forEach((player) => player.remove());
+  stage.classList.remove("is-playing");
+  const playButton = document.querySelector("#modalPlay");
+  if (playButton) playButton.dataset.playing = "false";
+}
+
+function startPlayback(item) {
+  const media = resolvePlayback(item, modalMode);
+  if (!media) {
+    showToast("Aucune vidéo autorisée n’est reliée à ce titre pour le moment.");
+    return;
+  }
+  resetModalPlayer();
+  const stage = document.querySelector("#modalStage");
+  let player;
+  if (media.kind === "youtube") {
+    player = document.createElement("iframe");
+    player.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(media.youtubeId)}?autoplay=1&rel=0`;
+    player.title = `Bande-annonce officielle de ${item.title}`;
+    player.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    player.allowFullscreen = true;
+  } else {
+    player = document.createElement("video");
+    player.src = media.url;
+    player.controls = true;
+    player.autoplay = true;
+    player.playsInline = true;
+    player.preload = "metadata";
+    (item.subtitles || []).forEach((subtitle, index) => {
+      if (!subtitle.url) return;
+      const track = document.createElement("track");
+      track.kind = "subtitles";
+      track.src = subtitle.url;
+      track.srclang = subtitle.language || `sub${index + 1}`;
+      track.label = subtitle.label || subtitle.language || `Sous-titres ${index + 1}`;
+      player.appendChild(track);
+    });
+  }
+  player.className = "modal-playback";
+  stage.appendChild(player);
+  stage.classList.add("is-playing");
+  document.querySelector("#modalPlay").dataset.playing = "true";
 }
 
 function closeDetail() {
@@ -254,7 +389,7 @@ detailView.addEventListener("click",(event)=>{
 document.querySelector("#menuToggle").addEventListener("click",()=>menuBackdrop.hidden?openMenu():closeMenu());
 document.querySelector("#menuClose").addEventListener("click",closeMenu);
 document.querySelector("#menuDismiss").addEventListener("click",closeMenu);
-document.querySelectorAll(".menu-link").forEach((button)=>button.addEventListener("click",()=>showPage(button.dataset.page)));
+document.querySelectorAll(".menu-link[data-page]").forEach((button)=>button.addEventListener("click",()=>showPage(button.dataset.page)));
 document.querySelectorAll("[data-drawer-genre]").forEach((button)=>button.addEventListener("click",()=>{section="home";genre=button.dataset.drawerGenre;searchInput.value="";searchPopover.hidden=true;detailActive=false;document.body.classList.remove("detail-open");document.title="MIRA — Films et séries";render();closeMenu();window.scrollTo({top:0,behavior:"smooth"});}));
 document.querySelector("#brandHome").addEventListener("click",(event)=>{event.preventDefault();showPage("home");});
 document.querySelector("#footerHome").addEventListener("click",(event)=>{event.preventDefault();showPage("home");});
@@ -263,7 +398,7 @@ document.querySelectorAll(".detail-tab").forEach((tab)=>tab.addEventListener("cl
   document.querySelectorAll(".detail-tab").forEach((item)=>item.classList.toggle("active",item===tab));
   document.querySelectorAll(".detail-panel").forEach((panel)=>panel.classList.toggle("active",panel.id===`${tab.dataset.tab}Panel`));
 }));
-document.querySelector("#detailPlay").addEventListener("click",()=>openPreview(currentTitle));
+document.querySelector("#detailPlay").addEventListener("click",()=>openPreview(currentTitle,(currentTitle.videoTracks?.length || currentTitle.videoUrl) ? "movie" : "trailer"));
 document.querySelector("#detailTrailer").addEventListener("click",()=>openPreview(currentTitle));
 document.querySelector("#detailAdd").addEventListener("click",()=>toggleSaved(currentTitle));
 document.querySelector("#seasonSelect").addEventListener("click",()=>showToast("Saison 1 · tous les épisodes"));
@@ -279,10 +414,10 @@ document.addEventListener("keydown",(event)=>{
   if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){event.preventDefault();if(detailActive)closeDetail();closeMenu();searchPopover.hidden=false;searchInput.focus();}
 });
 document.querySelector("#modalAdd").addEventListener("click",()=>toggleSaved(currentTitle));
-document.querySelector("#modalWatch").addEventListener("click",()=>{document.querySelector("#modalPlayerLabel").textContent="LECTURE SIMULÉE · CONNECTEZ VOS PROPRES VIDÉOS";showToast("Aucun flux vidéo n’est connecté à cette maquette.");});
-document.querySelector("#modalPlay").addEventListener("click",(event)=>{
-  const button=event.currentTarget;const playing=button.dataset.playing!=="true";button.dataset.playing=String(playing);
-  document.querySelector("#modalPlayerLabel").textContent=playing?"BANDE-ANNONCE EN COURS · LECTURE SIMULÉE":"BANDE-ANNONCE · LECTURE SIMULÉE";
+document.querySelector("#modalWatch").addEventListener("click",()=>startPlayback(currentTitle));
+document.querySelector("#modalPlay").addEventListener("click",()=>startPlayback(currentTitle));
+document.querySelector("#modalLanguage").addEventListener("change",()=>{
+  if (!modal.hidden && modalMode === "movie" && document.querySelector("#modalStage").classList.contains("is-playing")) startPlayback(currentTitle);
 });
 document.querySelector("#searchToggle").addEventListener("click",()=>{if(detailActive)closeDetail();closeMenu();searchPopover.hidden=false;searchInput.focus();});
 document.querySelector("#searchClose").addEventListener("click",()=>{searchPopover.hidden=true;searchInput.value="";render();});
@@ -292,3 +427,4 @@ document.querySelector("#profileButton").addEventListener("click",()=>{window.lo
 window.addEventListener("scroll",()=>document.querySelector("#topbar").classList.toggle("scrolled",window.scrollY>18),{passive:true});
 
 render();
+loadStudioTitles();

@@ -125,7 +125,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .preview-label { position: absolute; top: 18px; left: 20px; display: flex; align-items: center; gap: 8px; color: #f3f4f6; font-size: 9px; font-weight: 800; letter-spacing: .8px; }
 .preview-label span { width: 7px; height: 7px; border-radius: 50%; background: #64cf80; }
 .modal-play { position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; border: 1px solid #ffffffc4; border-radius: 50%; transform: translate(-50%, -50%); background: #10131a8c; color: white; font-size: 14px; cursor: pointer; }
+.modal-play:disabled { opacity: .48; cursor: not-allowed; }
 .modal-player-label { position: absolute; bottom: 17px; left: 20px; color: #e1e3e7; font-size: 9px; letter-spacing: .55px; }
+.modal-playback { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.modal-stage.is-playing .modal-stage-art,.modal-stage.is-playing .modal-stage-overlay,.modal-stage.is-playing .preview-label,.modal-stage.is-playing .modal-play,.modal-stage.is-playing .modal-player-label { display: none; }
 .modal-info { display: flex; justify-content: space-between; gap: 20px; padding: 22px 24px 25px; }
 .modal-copy { max-width: 570px; }
 .modal-meta { margin: 0 0 8px; color: #75d28d; font-size: 10px; font-weight: 700; }
@@ -134,6 +137,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .modal-tags span { border: 1px solid #474c56; border-radius: 3px; padding: 4px 7px; color: #c7cbd2; font-size: 9px; }
 .modal-actions { display: flex; align-items: center; gap: 8px; padding-top: 21px; }
+.modal-actions .button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+.modal-language { display: grid; gap: 4px; color: #aeb4be; font-size: 9px; }
+.modal-language select { max-width: 130px; border: 1px solid #ffffff2b; border-radius: 4px; padding: 8px 9px; background: #10131a; color: #f2f3f5; font-size: 11px; }
 .modal-add { width: 42px; height: 42px; border: 1px solid #777d88; border-radius: 50%; background: transparent; color: white; font-size: 23px; cursor: pointer; }
 .modal-add.saved { border-color: var(--accent); background: var(--accent); }
 .toast { position: fixed; z-index: 80; left: 50%; bottom: 25px; max-width: calc(100vw - 24px); padding: 11px 15px; border: 1px solid #424751; border-radius: 4px; transform: translate(-50%, 15px); opacity: 0; pointer-events: none; background: #171a21; color: white; box-shadow: 0 6px 24px #0008; font-size: 12px; transition: opacity .18s, transform .18s; }
@@ -201,6 +207,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .menu-link > i { margin-left: auto; color: #828996; font-size: 17px; font-style: normal; opacity: 0; transition: opacity .18s, transform .18s; }
 .menu-link:hover, .menu-link.active { color: white; padding-left: 5px; }
 .menu-link:hover > i, .menu-link.active > i { opacity: 1; transform: translate(2px,-2px); }
+.drawer-admin-link { display:flex; align-items:center; justify-content:space-between; margin-top:17px; border:1px solid #ffffff20; border-radius:5px; padding:12px 13px; color:#dce1ea; text-decoration:none; font-size:12px; font-weight:700; transition:background .18s,border-color .18s; }
+.drawer-admin-link:hover { border-color:#4d9cff88; background:#4d9cff12; color:#fff; }
+.drawer-admin-link span { color:#7db8ff; font-size:16px; }
 .drawer-bottom { margin-top: auto; padding-top: 24px; border-top: 1px solid #ffffff1a; }
 .drawer-genres { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
 .drawer-genres button { border: 1px solid #ffffff22; border-radius: 3px; padding: 7px 9px; background: #ffffff08; color: #d7d9de; font-size: 10px; cursor: pointer; }

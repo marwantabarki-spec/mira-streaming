@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta name="description" content="MIRA Studio — administration des films et séries." />
+    <title>MIRA Studio — Administration</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <header class="studio-topbar">
+      <a class="studio-brand" href="index.html"><span class="brand-symbol">M</span><span>MIRA <i>STUDIO</i></span></a>
+      <div class="topbar-actions"><a href="docs/ADMINISTRATION.md">Guide d’utilisation ↗</a><a href="index.html">Voir le catalogue ↗</a><button id="signOutButton" hidden>Déconnexion</button></div>
+    </header>
+
+    <main class="studio-main">
+      <section class="studio-heading"><div><p class="eyebrow">ESPACE PRIVÉ · GESTION DU CATALOGUE</p><h1>Studio MIRA</h1><p>Ajoute un film ou une série, ses visuels, sa bande-annonce et ses versions audio.</p></div><span class="secure-pill"><i></i> Accès administrateur</span></section>
+
+      <section class="auth-card" id="authPanel" hidden>
+        <div class="auth-copy"><span class="panel-kicker">CONNEXION SÉCURISÉE</span><h2>Bienvenue dans le studio.</h2><p>Connecte-toi avec le compte MIRA qui a reçu le rôle administrateur.</p></div>
+        <form id="loginForm" class="login-form">
+          <label>Adresse e-mail<input id="loginEmail" name="email" type="email" autocomplete="username" required placeholder="toi@exemple.com" /></label>
+          <label>Mot de passe<input id="loginPassword" name="password" type="password" autocomplete="current-password" required /></label>
+          <button class="primary-button" type="submit">Se connecter <span>→</span></button>
+          <p class="form-message" id="loginMessage" role="status"></p>
+        </form>
+      </section>
+
+      <section class="setup-card" id="setupPanel" hidden>
+        <span class="setup-icon">⌁</span><div><h2>Une étape de configuration reste à faire</h2><p id="setupMessage">Exécute le fichier SQL de configuration dans Supabase, puis attribue le rôle Studio à ton compte.</p><ol><li>Connecte-toi d’abord dans l’app MIRA avec ton adresse.</li><li>Dans Supabase, ouvre <b>SQL Editor</b> et exécute <a href="supabase-admin.sql" target="_blank" rel="noopener">supabase-admin.sql ↗</a>.</li><li>Dans ce fichier, renseigne ton adresse e-mail dans le bloc final pour te donner l’accès Studio.</li></ol><p class="setup-note">Le code du site n’inclut aucune clé secrète. Les règles Supabase réservent les ajouts et modifications aux comptes administrateurs.</p></div>
+      </section>
+
+      <section class="studio-workspace" id="workspace" hidden>
+        <div class="workspace-toolbar"><div><span class="panel-kicker">BIBLIOTHÈQUE MIRA</span><h2>Contenus <span id="titleCount">0</span></h2></div><button class="primary-button" id="newTitleButton">＋ Nouveau titre</button></div>
+        <div class="studio-grid">
+          <aside class="library-panel"><div class="library-title"><span>CATALOGUE</span><button id="refreshButton" title="Actualiser">↻</button></div><div id="libraryList" class="library-list"></div></aside>
+
+          <section class="editor-panel">
+            <div class="editor-heading"><div><span class="panel-kicker" id="editorKicker">NOUVEAU CONTENU</span><h2 id="editorTitle">Créer une fiche</h2></div><span class="draft-indicator"><i></i> Brouillon local</span></div>
+            <form id="titleForm">
+              <input id="recordId" type="hidden" />
+              <div class="form-grid two-col">
+                <label>Nom du titre<input id="titleName" required maxlength="120" placeholder="Ex. Le dernier voyage" /></label>
+                <label>Type<select id="titleKind"><option>Film</option><option>Série</option></select></label>
+                <label>Genre<input id="titleGenre" required maxlength="60" placeholder="Action, drame, animation…" /></label>
+                <label>Année<input id="titleYear" type="number" min="1888" max="2100" placeholder="2026" /></label>
+                <label>Durée / nombre d’épisodes<input id="titleDuration" maxlength="50" placeholder="2 h 04 ou 8 épisodes" /></label>
+                <label class="publish-field">Visibilité<select id="titlePublished"><option value="true">Publié sur le site</option><option value="false">Brouillon privé</option></select></label>
+              </div>
+              <label>Description<textarea id="titleDescription" rows="4" maxlength="1500" required placeholder="Présente l’histoire en quelques phrases…"></textarea></label>
+
+              <div class="asset-section"><div class="asset-heading"><span class="asset-number">01</span><div><h3>Images de présentation</h3><p>Affiche et grande image de fond pour la fiche.</p></div></div><div class="form-grid two-col">
+                <label class="file-field">Affiche du titre<input id="posterFile" type="file" accept="image/*" /><small id="posterCurrent">PNG, JPG ou WebP · jusqu’à la limite du projet</small></label>
+                <label class="file-field">Image de fond<input id="backdropFile" type="file" accept="image/*" /><small id="backdropCurrent">Format paysage conseillé · 16:9</small></label>
+              </div></div>
+
+              <div class="asset-section"><div class="asset-heading"><span class="asset-number">02</span><div><h3>Bande-annonce</h3><p>Importe un fichier ou colle un lien YouTube officiel.</p></div></div><div class="form-grid two-col">
+                <label class="file-field">Importer la bande-annonce<input id="trailerFile" type="file" accept="video/*" /><small id="trailerCurrent">MP4 ou WebM recommandé</small></label>
+                <label>Lien YouTube officiel<input id="trailerUrl" type="url" placeholder="https://www.youtube.com/watch?v=…" /></label>
+              </div></div>
+
+              <div class="asset-section"><div class="asset-heading"><span class="asset-number">03</span><div><h3>Versions vidéo et langues</h3><p>Chaque fichier contient une version vidéo avec son audio intégré.</p></div></div><div class="form-grid two-col">
+                <label class="file-field">Version originale (VO)<input id="voFile" type="file" accept="video/*" /><small id="voCurrent">Choisis le fichier vidéo original</small></label>
+                <label class="file-field">Version française (VF)<input id="vfFile" type="file" accept="video/*" /><small id="vfCurrent">Choisis le fichier doublé en français</small></label>
+              </div><div id="extraTrackRows" class="extra-track-rows"></div><button class="text-button" id="addTrackButton" type="button">＋ Ajouter une autre version audio</button></div>
+
+              <div class="asset-section"><div class="asset-heading"><span class="asset-number">04</span><div><h3>Sous-titres</h3><p>Fichiers WebVTT (.vtt) associés au film.</p></div></div><div class="form-grid two-col"><label>Langue des sous-titres<select id="subtitleLanguage"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ar">العربية</option></select></label><label class="file-field">Importer les sous-titres<input id="subtitleFile" type="file" accept=".vtt,text/vtt" /><small id="subtitleCurrent">WebVTT · fichier .vtt</small></label></div></div>
+
+              <label class="rights-check"><input id="rightsConfirm" type="checkbox" required /><span>Je confirme avoir les droits nécessaires pour diffuser les vidéos et les visuels ajoutés.</span></label>
+              <div class="upload-status" id="uploadStatus" hidden><div class="upload-status-head"><span id="uploadStatusText">Préparation des fichiers…</span><b id="uploadPercent">0 %</b></div><progress id="uploadProgress" max="100" value="0"></progress></div>
+              <p class="form-message" id="editorMessage" role="status"></p>
+              <div class="form-actions"><button class="danger-button" id="deleteTitleButton" type="button" hidden>Supprimer le titre</button><button class="secondary-button" id="cancelEditButton" type="button">Réinitialiser</button><button class="primary-button" id="saveTitleButton" type="submit">Enregistrer le titre <span>→</span></button></div>
+            </form>
+          </section>
+        </div>
+        <p class="storage-note">Les grands fichiers utilisent un envoi reprenable. Les médias du bucket sont publics, même si la fiche est en brouillon : importe uniquement du contenu autorisé à la diffusion. La limite dépend du forfait Supabase ; Free plafonne actuellement un fichier à 50 Mo. Un film HD complet demande une limite supérieure et un service vidéo adapté.</p>
+      </section>
+    </main>
+    <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+    <script src="supabase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

@@ -37,6 +37,7 @@
           <button class="menu-link" data-page="list"><span>05</span>Ma liste <b class="list-count" id="listCount">0</b><i>↗</i></button>
           <a class="menu-link" href="downloads.html#compte"><span>06</span>Compte et app Mac<i>↗</i></a>
         </nav>
+        <a class="drawer-admin-link" href="admin.html">Studio · Administration <span>↗</span></a>
         <div class="drawer-bottom"><span>CHOISIR UNE AMBIANCE</span><div class="drawer-genres"><button data-drawer-genre="Science-fiction">Science-fiction</button><button data-drawer-genre="Drame">Drame</button><button data-drawer-genre="Mystère">Mystère</button><button data-drawer-genre="Aventure">Aventure</button></div><p>Une bonne histoire commence par un clic.</p></div>
       </aside>
       <button class="menu-dismiss" id="menuDismiss" aria-label="Fermer le menu"></button>
@@ -92,7 +93,7 @@
             </div>
           </div>
           <div class="detail-rail" id="detailRail"></div>
-          <div class="detail-edge-index"><div class="edge-count"><span id="detailIndex">01</span><i>/</i>12</div><div class="detail-pages" id="detailPages" aria-label="Parcourir les titres"></div></div>
+          <div class="detail-edge-index"><div class="edge-count"><span id="detailIndex">01</span><i>/</i><span id="detailTotal">12</span></div><div class="detail-pages" id="detailPages" aria-label="Parcourir les titres"></div></div>
         </section>
 
         <section class="detail-lower">
@@ -113,7 +114,7 @@
       </section>
     </main>
 
-    <footer class="footer"><a class="brand footer-brand" href="#" id="footerHome"><span class="brand-mark"><i></i><i></i><i></i></span><b>MIRA</b></a><span>Films et séries à découvrir.</span><a class="footer-download" href="downloads.html">Télécharger l’app et le projet ↗</a><span class="footer-right">© 2026 MIRA · Prototype · Photos Unsplash</span></footer>
+    <footer class="footer"><a class="brand footer-brand" href="#" id="footerHome"><span class="brand-mark"><i></i><i></i><i></i></span><b>MIRA</b></a><span>Films et séries à découvrir.</span><a class="footer-download" href="downloads.html">Télécharger l’app et le projet ↗</a><a class="footer-download" href="admin.html">Studio MIRA ↗</a><span class="footer-right">© 2026 MIRA · Prototype · Photos Unsplash</span></footer>
 
     <div class="modal-backdrop" id="modalBackdrop" hidden>
       <section class="title-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -127,11 +128,13 @@
         </div>
         <div class="modal-info">
           <div class="modal-copy"><p class="modal-meta" id="modalMeta"></p><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-tags" id="modalTags"></div></div>
-          <div class="modal-actions"><button class="button button-light" id="modalWatch"><span class="play-small">▶</span> Lecture</button><button class="modal-add" id="modalAdd" aria-label="Ajouter à ma liste"><span>+</span></button></div>
+          <div class="modal-actions"><label class="modal-language" id="modalLanguageWrap" hidden><span>Audio</span><select id="modalLanguage" aria-label="Choisir la langue audio"></select></label><button class="button button-light" id="modalWatch"><span class="play-small">▶</span> Lecture</button><button class="modal-add" id="modalAdd" aria-label="Ajouter à ma liste"><span>+</span></button></div>
         </div>
       </section>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="supabase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js"></script>
   </body>
 </html>
